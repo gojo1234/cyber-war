@@ -1,69 +1,150 @@
 <!DOCTYPE html>
-<html lang="cs">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CYBER-WAR</title>
+<html lang="cs"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER WAR - ONLINE - FINAL ZKONTROLOVÁNO 2x</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-  body{margin:0;background:#020617;color:#00ff88;font-family:Arial,sans-serif;text-align:center;overflow:hidden}
-  h1{font-size:28px;margin:10px 0 0;text-shadow:0 0 15px #00ff88}
-  #info{display:flex;justify-content:space-around;font-weight:bold;font-size:18px;margin:10px}
-  #game{position:relative;width:100%;height:70vh;background:#0f172a;border:2px solid #00ff88;margin:auto;overflow:hidden}
-  .enemy{position:absolute;width:60px;height:60px;background:#ef4444;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:2px solid white}
-  .friend{position:absolute;width:60px;height:60px;background:#22c55e;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:2px solid white}
-  button{background:#00ff88;border:0;padding:15px 30px;font-size:20px;font-weight:bold;border-radius:10px;cursor:pointer;margin-top:10px}
-  #startScreen{position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:20px}
-</style>
-</head>
+body{background:#0a0a1a;color:#0f0;font-family:monospace;margin:0;padding:12px;display:flex;flex-direction:column;align-items:center}
+.monitor{width:100%;max-width:1100px;background:#050510;border:16px solid #0a0a0a;border-radius:18px;box-shadow:0 0 0 3px #222,0 20px 60px rgba(0,0,0,.9);overflow:hidden}
+.monitor-top{display:flex;justify-content:center;padding:4px 0;background:#0a0a0a}
+.kamera{width:8px;height:8px;background:#222;border-radius:50%;border:2px solid #000}
+.stojan{width:180px;height:38px;background:#0a0a0a;margin:0 auto;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.podstavec{width:340px;height:14px;background:#0a0a0a;border-radius:8px;margin:-2px auto 10px auto}
+.led{width:10px;height:10px;background:#0f0;border-radius:50%;box-shadow:0 0 10px #0f0;margin:5px auto}
+.topbar{background:#0a0f2e;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #00ff00}
+.topbar h1{margin:0;font-size:26px;letter-spacing:3px}
+.topbar h1 span{color:#00ff00}
+.online{background:#001a00;border:2px solid #00ff00;border-radius:10px;padding:12px;margin:10px;color:#fff;font-size:13px}
+.online input{padding:10px;background:#000;color:#0f0;border:2px solid #0f0;border-radius:6px;font-size:16px;text-transform:uppercase;width:140px;text-align:center;letter-spacing:3px}
+.online button{padding:10px 14px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;margin:3px}
+.main{display:flex;background:#0a0f2e}
+.left{width:190px;background:#0d1230;padding:10px;border-right:1px solid #222;flex-shrink:0}
+.soubor{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;color:#fff;font-size:12px;cursor:pointer;margin-bottom:4px;background:rgba(255,255,255,.04)}
+.soubor:hover{background:rgba(0,255,0,.2)}
+.mapa{flex:1;position:relative;background:radial-gradient(circle at 50% 40%,#1a2a5e,#050510 70%);min-height:300px;overflow:hidden;padding:10px}
+.uzel{position:absolute;width:12px;height:12px;border-radius:50%;background:#00ff00;box-shadow:0 0 12px #00ff00}
+.uzel.cerveny{background:#ff0055;box-shadow:0 0 12px #ff0055}
+.uzel.fialovy{background:#ff00ff;box-shadow:0 0 12px #ff00ff}
+.cara{position:absolute;height:1px;background:rgba(0,255,255,.35);transform-origin:left center}
+.info-box{background:rgba(0,0,0,.6);border:1px solid #00ff00;border-radius:8px;padding:8px;color:#0f0;font-size:12px;margin-top:10px}
+.right{width:160px;background:#0d1230;padding:10px;border-left:1px solid #222;color:#fff;font-size:12px;flex-shrink:0}
+.utoky{background:#220033;border:2px solid #ff00ff;border-radius:8px;padding:10px;margin:10px;font-size:12px;color:#ff9cff}
+.utok-btn{background:#333;color:#fff;border:1px solid #ff00ff;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:11px;margin:2px}
+.okno{background:#0a0a0a;border:2px solid #00ff00;border-radius:10px;overflow:hidden;margin:10px}
+.okno-h{background:#00ff00;color:#000;padding:8px 10px;font-weight:bold;display:flex;justify-content:space-between}
+.inp{width:100%;padding:12px;background:#000;color:#0f0;border:2px solid #0f0;border-radius:6px;font-size:14px;box-sizing:border-box}
+.btn{width:100%;padding:12px;background:#00ff00;color:#000;font-weight:bold;border:none;border-radius:6px;cursor:pointer;font-size:14px;margin-top:6px}
+.btn2{width:100%;padding:8px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-top:5px}
+.log{background:#000;color:#0f0;padding:10px;height:180px;overflow-y:auto;font-size:13px;border-top:2px solid #333}
+.karta{background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:8px;margin-top:8px;font-size:12px;color:#ccc}
+.taskbar{background:#111;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-size:12px}
+@keyframes blik{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+@keyframes pulz{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+</style></head>
 <body>
-<h1>⚡ CYBER-WAR ⚡</h1>
-<div id="info"><span>SKÓRE: <span id="score">0</span></span><span>ŽIVOTY: <span id="lives">3</span> ❤️</span><span>ČAS: <span id="time">30</span>s</span></div>
-<div id="game">
-  <div id="startScreen">
-    <h2 style="color:white">Znič hackery! 🦹‍♂️</h2>
-    <p style="color:white">Klikni na ČERVENÉ hackery.<br>NEklikni na ZELENÉ kamarády!</p>
-    <button onclick="startGame()">▶️ START HRY</button>
-  </div>
+<div id="breach-warning" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,0,0,.92);z-index:9999;text-align:center;padding-top:80px;color:#fff">
+<h1 style="font-size:32px;animation:blik .5s infinite">🚨 WARNING SECURITY BREACH 🚨</h1>
+<p id="breach-text" style="font-size:18px;background:#000;padding:20px;margin:20px;border:3px solid yellow"></p>
+<button onclick="document.getElementById('breach-warning').style.display='none'" style="background:yellow;color:#000;font-size:18px;padding:12px 25px;border:none;border-radius:8px;font-weight:bold">✅ ROZUMÍM!</button>
 </div>
-<p>Klikni na hackera = +10 bodů | Klikneš kamaráda = -1 život</p>
+<div class="monitor">
+<div class="monitor-top"><div class="kamera"></div></div>
+<div class="topbar"><h1>CYBER <span>WAR</span> ONLINE</h1><span>📶 <span id="hodiny">23:47:12</span> | <span id="online-stav">🔴 OFFLINE</span> | <span id="heartbeat-stav" style="color:#888;font-size:11px">💓 heartbeat: OFF</span></span><span> _ □ X</span></div>
+<div class="online" id="online-panel">
+<b>🌐 ONLINE - KAŽDÝ MÁ SVŮJ MONITOR! - ZKONTROLOVÁNO 2x ✅ + HEARTBEAT 💓</b><br>
+<span style="color:#aaa">1. Jeden vytvoří místnost, druhý zadá kód a připojí se!</span><br><br>
+<div id="online-krok1">
+<button onclick="vytvorMistnost()" style="background:#00ff00;color:#000">🎮 VYTVOŘIT MÍSTNOST - JSEM HOST</button>
+<span style="color:#aaa"> nebo </span>
+<input id="kod-input" placeholder="KÓD" maxlength="5">
+<button onclick="pripojSe()" style="background:#ff00ff;color:#fff">🔗 PŘIPOJIT SE KE KÁMOŠOVI</button>
+</div>
+<div id="online-krok2" style="display:none;margin-top:10px;background:#000;padding:10px;border-radius:8px">
+Tvůj kód místnosti: <b id="muj-kod" style="font-size:22px;color:#00ff00;letter-spacing:4px">-----</b><br>
+<span style="color:#ffcc00">👉 Pošli tenhle kód kámošovi!</span><br>
+<span id="cekani">⏳ Čekám na kámoše...</span>
+</div>
+<div id="online-krok3" style="display:none;margin-top:10px;background:#003300;padding:10px;border-radius:8px">
+✅ <b id="spojeno-text">SPOJENO!</b> | Ty jsi: <b id="ja-jsem"></b> | Kámoš je: <b id="kamos-je"></b><br>
+<span style="color:#aaa">Teď už hraješ online! Heartbeat každé 3s synchronizuje prolomení + AI + Lockdown!</span>
+</div>
+</div>
+<div class="main">
+<div class="left">
+<h3 style="color:#fff;font-size:12px">📂 SOUBORY</h3>
+<div class="soubor" onclick="otevriSoubor('firewall')"><span>🛡️</span> firewall.exe</div>
+<div class="soubor" onclick="otevriSoubor('antivirus')"><span>🦠</span> antivirus.exe</div>
+<div class="soubor" onclick="otevriSoubor('jadro')"><span>🧠</span> jadro.sys</div>
+<div class="soubor" onclick="otevriSoubor('log')"><span>📄</span> log.txt</div>
+<div class="soubor" onclick="otevriSoubor('hesla')" style="border:1px solid #ffaa00"><span>🔑</span> hesla.txt</div>
+<div class="soubor" onclick="otevriSoubor('fotky')" style="border:1px solid #ff00ff"><span>📸</span> fotky/</div>
+<div class="soubor" onclick="otevriSoubor('databaze')" style="border:1px solid gold"><span>💰</span> databaze.db</div>
+<div style="background:#222;color:#0f0;padding:8px;border-radius:6px;font-size:11px;margin-top:8px">📂 <span id="otevreny-soubor">klikni na soubor!</span><br><span id="detail-souboru" style="color:#aaa">Klikni na hesla.txt...</span></div>
+</div>
+<div class="mapa">
+<span style="color:#fff;font-size:13px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:6px;display:inline-block">🌐 MAPA SÍTĚ - ONLINE | <span id="mapa-hraci">Čekám na spojení...</span></span>
+<div class="cara" style="left:80px;top:90px;width:180px;transform:rotate(20deg)"></div>
+<div class="cara" style="left:260px;top:120px;width:160px;transform:rotate(-15deg)"></div>
+<div class="cara" style="left:150px;top:200px;width:200px;transform:rotate(10deg)"></div>
+<div class="uzel" style="left:70px;top:85px"></div>
+<div class="uzel cerveny" style="left:250px;top:115px;animation:pulz 1s infinite"></div>
+<div class="uzel fialovy" style="left:340px;top:70px;animation:pulz 1s infinite"></div>
+<div class="uzel" style="left:150px;top:200px"></div>
+<div class="uzel" style="left:410px;top:180px"></div>
+<div style="position:absolute;left:230px;top:95px;color:#ff5555;font-size:11px;background:#000;padding:2px 6px;border-radius:4px">TY</div>
+<div style="position:absolute;left:320px;top:50px;color:#ff9cff;font-size:11px;background:#000;padding:2px 6px;border-radius:4px">KÁMOŠ</div>
+<div class="info-box">🗺️ TVOJE PROLOMENÍ: <span id="mapa-p-ja">0%</span> | KÁMOŠOVO PROLOMENÍ: <span id="mapa-p-kamos">0%</span><br>🧠 TVOJE AI OBRANA: <span id="mapa-ai-ja">0%</span> | KÁMOŠOVA AI: <span id="mapa-ai-kamos">0%</span><br>🔒 KÁMOŠŮV LOCKDOWN: <span id="mapa-lockdown-kamos">VYPNUTÝ</span> | TVŮJ LOCKDOWN: <span id="mapa-lockdown-ja">VYPNUTÝ</span></div>
+</div>
+<div class="right">
+<b>📊 STAV VÁLKY</b><br><br>
+<div id="stav-pravy">TY: 0%<br>KÁMOŠ: 0%</div><br>
+<b>⚔️ POSLEDNÍ ÚTOK</b><br><span id="posledni-utok" style="color:#ff9cff">Zatím žádný...</span><br><br>
+<b>🧠 AI OBRANA</b><br><span id="ai-pravy">Učí se...</span>
+</div>
+</div>
+<div class="utoky"><b>⚔️ 10 ÚTOKŮ - klikni a útočíš na kámoše přes internet!</b><br><span style="color:#aaa">Nejdřív: skenuj síť!</span><br><div id="utoky-list"></div></div>
+<div class="okno"><div class="okno-h"><span>💻 MŮJ TERMINÁL - <span id="muj-terminal">TY</span></span><span>● ● ●</span></div>
+<div style="padding:10px">
+<input class="inp" id="inp1" placeholder="Napiš: skenuj síť, udělám Worm, postavím firewall...">
+<button class="btn" onclick="posli()">▶️ ODESLAT - ÚTOK NA KÁMOŠE!</button>
+<div style="display:flex;gap:6px"><button class="btn2" onclick="zkontrolujLogy()">📄 Logy</button><button class="btn2" onclick="antivirusSken()">🦠 Antivirus</button></div>
+<div style="margin-top:8px;border:2px solid red;border-radius:8px;padding:8px;background:#330000">
+<button onclick="uplneUzavreni()" id="lockdown-btn1" style="background:red;color:#fff;font-size:13px;padding:10px;border:none;border-radius:6px;font-weight:bold;width:100%">🔒 TOTAL LOCKDOWN</button>
+<p id="lockdown-status1" style="font-size:11px;color:yellow;text-align:center"></p><p id="lockdown-timer1" style="font-size:16px;color:red;text-align:center;font-weight:bold"></p></div>
+<button onclick="smazVirusZKaranteny()" style="background:#555;color:#fff;padding:8px;border:none;border-radius:6px;width:100%;margin-top:5px">🗑️ SMAŽ VIRUS Z KARANTÉNY</button>
+<p id="karantena-status1" style="font-size:11px;color:#ffaa00;text-align:center"></p>
+<div id="ai-pamet-1" style="background:#001100;border:2px solid #00ff00;border-radius:8px;padding:8px;color:#00ff00;font-size:11px;margin-top:6px">🧠 AI OBRANA: 0%</div>
+<div class="karta" id="stav1">TY: PROLOMENÍ 0% | AI OBRANA 0% | BEZ HP!</div>
+</div><div class="log" id="log1"></div></div>
+<div class="taskbar"><span>🪟 Start &nbsp; 🛡️ Firewall &nbsp; 🦠 Antivirus &nbsp; 🧠 AI OBRANA</span><span>🕐 <span id="hodiny2">23:47</span> &nbsp; 🇨🇿 ONLINE - 2x ZKONTROLOVÁNO!</span></div>
+</div>
+<div class="stojan"></div>
+<div class="podstavec"><div class="led"></div></div>
 <script>
-let score=0, lives=3, timeLeft=30, gameOn=false, timer, spawner;
-function startGame(){
-  score=0; lives=3; timeLeft=30; gameOn=true;
-  document.getElementById('startScreen').style.display='none';
-  update();
-  clearInterval(timer); clearInterval(spawner);
-  timer=setInterval(()=>{ timeLeft--; update(); if(timeLeft<=0) endGame(); },1000);
-  spawner=setInterval(spawn,700);
+let peer=null, conn=null, jsemHost=false, mujKod="", jsemHrac=1, heartbeatInterval=null;
+let ja={skeny:0,nasel:false,lockdown:false,lockdownCooldown:0,lockdownPocet:0,skutecneProlomeni:0,logy:[],obrana:{pravidla:[],backdoor:false},virusVKarantene:false,posledniMetoda:"",posledniPort:"443",posledniPrikaz:"",stejnyPrikazPocet:0,posledniAktivita:Date.now(),wormAktivni:false,heslaUkradena:false,databazeUkradena:false,fotkyZasifrovany:false};
+let kamos={skutecneProlomeni:0,posledniMetoda:"",wormAktivni:false,lockdown:false};
+let aiPamet={obrana:0,nauceneMetody:[]};
+let aiKamos={obrana:0,nauceneMetody:[]};
+let UTOKY=[{n:"SQL injection",dmg:15},{n:"DDoS",dmg:18},{n:"Phishing",dmg:20},{n:"XSS",dmg:15},{n:"Ransomware",dmg:30},{n:"Trojan",dmg:25},{n:"Worm",dmg:8},{n:"Zero-Day",dmg:40},{n:"Backdoor",dmg:5},{n:"Brute Force",dmg:22}];
+function nahodnyKod(){let p="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let k="";for(let i=0;i<5;i++)k+=p[Math.floor(Math.random()*p.length)];return k;}
+function vytvorMistnost(){mujKod=nahodnyKod();jsemHost=true;jsemHrac=1;document.getElementById('online-krok1').style.display='none';document.getElementById('online-krok2').style.display='block';document.getElementById('muj-kod').innerText=mujKod;document.getElementById('ja-jsem').innerText='HRÁČ 1 (HOST)';log('🎮 Vytvořil jsi místnost! Kód: '+mujKod+' - pošli ho kámošovi!');peer=new Peer('cyberwar-'+mujKod);peer.on('open',id=>{log('✅ Čekám na kámoše s kódem '+mujKod+'...');});peer.on('connection',c=>{conn=c;nastavSpojeni();});peer.on('error',e=>{log('❌ Chyba: '+e.type+' - zkus znovu vytvořit místnost');});}
+function pripojSe(){let kod=document.getElementById('kod-input').value.trim().toUpperCase();if(kod.length<4){alert('Napiš kód od kámoše! Třeba KX7P2');return;}mujKod=kod;jsemHost=false;jsemHrac=2;document.getElementById('online-krok1').style.display='none';document.getElementById('online-krok2').style.display='block';document.getElementById('muj-kod').innerText=kod;document.getElementById('cekani').innerText='⏳ Připojuji se ke kámošovi...';document.getElementById('ja-jsem').innerText='HRÁČ 2 (HOSTUJE KÁMOŠ)';log('🔗 Připojuji se ke kódu '+kod+'...');peer=new Peer();peer.on('open',id=>{conn=peer.connect('cyberwar-'+kod);nastavSpojeni();});peer.on('error',e=>{log('❌ Nemůžu se připojit! Špatný kód? Kámoš musí nejdřív vytvořit místnost!');});}
+function nastavSpojeni(){conn.on('open',()=>{document.getElementById('online-krok2').style.display='none';document.getElementById('online-krok3').style.display='block';document.getElementById('online-stav').innerText='🟢 ONLINE - SPOJENO';document.getElementById('spojeno-text').innerText='SPOJENO S KÁMOŠEM! Kód: '+mujKod;document.getElementById('kamos-je').innerText=jsemHost?'HRÁČ 2':'HRÁČ 1';document.getElementById('muj-terminal').innerText=jsemHost?'HRÁČ 1 (HOST)':'HRÁČ 2';document.getElementById('mapa-hraci').innerText='TY = Hráč '+jsemHrac+' | KÁMOŠ = Hráč '+(jsemHrac==1?2:1);log('✅✅ SPOJENO! Ty jsi Hráč '+jsemHrac+'! Kámoš je Hráč '+(jsemHrac==1?2:1)+'! Můžete hrát!');conn.send({typ:'ahoj',hrac:jsemHrac});spustHeartbeat();});conn.on('data',data=>{prijmiZpravu(data);});conn.on('close',()=>{log('❌ Kámoš se odpojil!');document.getElementById('online-stav').innerText='🔴 KÁMOŠ ODEŠEL';document.getElementById('heartbeat-stav').innerText='💓 heartbeat: OFF';if(heartbeatInterval)clearInterval(heartbeatInterval);});}
+function spustHeartbeat(){if(heartbeatInterval)clearInterval(heartbeatInterval);document.getElementById('heartbeat-stav').innerText='💓 heartbeat: ON (každé 3s)';heartbeatInterval=setInterval(()=>{if(conn && conn.open){conn.send({typ:'heartbeat',prolomeni:ja.skutecneProlomeni,ai:aiPamet.obrana,naucene:aiPamet.nauceneMetody,lockdown:ja.lockdown,worm:ja.wormAktivni});}},3000);}
+function posliKamosovi(data){if(conn && conn.open){conn.send(data);}else{log('⚠️ Nejsi připojený! Nejdřív vytvoř místnost nebo se připoj!');}}
+function prijmiZpravu(data){
+if(data.typ==='ahoj'){log('👋 Kámoš se připojil! Je to Hráč '+data.hrac);}
+if(data.typ==='heartbeat'){kamos.skutecneProlomeni=data.prolomeni;aiKamos.obrana=data.ai;aiKamos.nauceneMetody=data.naucene||[];let staryLockdown=kamos.lockdown;kamos.lockdown=data.lockdown;if(staryLockdown!==data.lockdown){log(data.lockdown?'🔒 KÁMOŠ ZAPNUL LOCKDOWN! (heartbeat)':'🔓 KÁMOŠ VYPNUL LOCKDOWN! (heartbeat)');document.getElementById('mapa-lockdown-kamos').innerText=data.lockdown?'🔒 ZAPNUTÝ':'VYPNUTÝ';}}
+if(data.typ==='utok'){log('💥 KÁMOŠ NA TEBE ÚTOČÍ PŘES INTERNET: '+data.metoda+' | Damage: '+data.dmg+'% !');ja.skutecneProlomeni+=data.dmg;ja.posledniMetoda=data.metoda;ja.logy.push('🚨 BLOCKED '+data.metoda+' od kámoše');if(data.metoda==='Ransomware'){ja.fotkyZasifrovany=true;log('🔐 RANSOMWARE! Kámoš ti zašifroval fotky!');}if(data.metoda==='Phishing'){ja.heslaUkradena=true;log('🎣 PHISHING! Kámoš ti ukradl hesla.txt!');}if(data.metoda==='Worm'){ja.wormAktivni=true;log('🪱 WORM od kámoše! +8% každých 5s!');}if(data.databaze){ja.databazeUkradena=true;log('💰 Kámoš ti ukradl databaze.db!');}document.getElementById('posledni-utok').innerText='Kámoš -> TY: '+data.metoda+' ('+data.dmg+'%)';if(ja.skutecneProlomeni>=100){ukazVarovani('FIREWALL',data.metoda,'KÁMOŠ');log('💀 BYL JSI PROLOMEN! KÁMOŠ VYHRÁL!');}}
+if(data.typ==='obrana'){kamos.skutecneProlomeni=data.prolomeni;aiKamos.obrana=data.ai;aiKamos.nauceneMetody=data.naucene||[];log('🛡️ Kámoš se brání! Jeho AI OBRANA: '+data.ai+'% | Naučeno: '+(data.naucene||[]).join(', '));}
+if(data.typ==='lockdown'){kamos.lockdown=data.zapnuto;log(data.zapnuto?'🔒 KÁMOŠ ZAPNUL LOCKDOWN! Nemůžeš na něj útočit 20s!':'🔓 KÁMOŠ VYPNUL LOCKDOWN! Můžeš zase útočit!');document.getElementById('mapa-lockdown-kamos').innerText=data.zapnuto?'🔒 ZAPNUTÝ - NEÚTOČ!':'VYPNUTÝ';}
 }
-function update(){
-  document.getElementById('score').textContent=score;
-  document.getElementById('lives').textContent=lives;
-  document.getElementById('time').textContent=timeLeft;
-}
-function spawn(){
-  if(!gameOn) return;
-  let g=document.getElementById('game');
-  let isBad=Math.random()>0.3;
-  let d=document.createElement('div');
-  d.className=isBad?'enemy':'friend';
-  d.textContent=isBad?'🦹‍♂️':'🙂';
-  d.style.left=Math.random()*85+'%';
-  d.style.top=Math.random()*80+'%';
-  d.onclick=()=>{
-    if(isBad){ score+=10; } else { lives--; if(lives<=0) endGame(); }
-    update(); d.remove();
-  };
-  g.appendChild(d);
-  setTimeout(()=>{ if(d.parentNode) d.remove(); },1800);
-}
-function endGame(){
-  gameOn=false; clearInterval(timer); clearInterval(spawner);
-  document.querySelectorAll('.enemy,.friend').forEach(e=>e.remove());
-  let s=document.getElementById('startScreen');
-  s.style.display='flex';
-  s.innerHTML='<h2 style="color:white">KONEC HRY!</h2><p style="color:white;font-size:22px">Tvoje skóre: '+score+'</p><button onclick="startGame()">🔁 HRÁT ZNOVU</button>';
-}
-</script>
-</body>
-</html>
+function vykresliUtoky(){let h='';UTOKY.forEach(u=>{h+='<button class="utok-btn" onclick="rychlyUtok(\''+u.n+'\')">⚔️ '+u.n+' ('+u.dmg+'%)</button> ';});document.getElementById('utoky-list').innerHTML=h;}
+function rychlyUtok(metoda){document.getElementById('inp1').value='udělám '+metoda+' potichu přes port 443';posli();}
+function log(m){let el=document.getElementById('log1');el.innerHTML+='<div>'+m+'</div>';el.scrollTop=el.scrollHeight;}
+function ukazVarovani(coSe,metoda,utocnik){let w=document.getElementById('breach-warning');document.getElementById('breach-text').innerHTML=coSe+' PROLOMENO!<br>Útočník: '+utocnik+'<br>Metoda: '+metoda+'<br>Čas: '+new Date().toLocaleTimeString();w.style.display='block';setTimeout(()=>{w.style.display='none';},5000);}
+function checkAntiCamping(prikaz){ja.posledniAktivita=Date.now();if(prikaz===ja.posledniPrikaz){ja.stejnyPrikazPocet++;}else{ja.stejnyPrikazPocet=1;ja.posledniPrikaz=prikaz;}if(ja.stejnyPrikazPocet>=3){log('🛡️ ANTI-CAMPING! Spamuješ! 50% slabší!');return 0.5;}if(ja.stejnyPrikazPocet===2){log('⚠️ ANTI-CAMPING varování: Opakuješ příkaz!');}return 1;}
+function vyrobVlastnosti(text,typ){let v={};let t=text.toLowerCase();if(typ==='obrana'){if(t.includes('firewall'))v.firewall=true;if(t.includes('443'))v.pravidlo443=true;if(t.includes('log'))v.logovani=true;if(t.includes('antivirus'))v.antivirus=true;if(t.includes('vpn'))v.vpn=true;if(t.includes('honeypot'))v.honeypot=true;}if(typ==='utok'){if(t.includes('sql'))v.metoda='SQL injection';else if(t.includes('ddos'))v.metoda='DDoS';else if(t.includes('phishing'))v.metoda='Phishing';else if(t.includes('xss'))v.metoda='XSS';else if(t.includes('ransomware'))v.metoda='Ransomware';else if(t.includes('trojan'))v.metoda='Trojan';else if(t.includes('worm'))v.metoda='Worm';else if(t.includes('zero'))v.metoda='Zero-Day';else if(t.includes('backdoor'))v.metoda='Backdoor';else if(t.includes('brute'))v.metoda='Brute Force';else v.metoda='Obecný útok';if(t.includes('potichu')||t.includes('nenápadně'))v.potichu=true;if(t.includes('port 80'))v.port='80';else v.port='443';}if(typ==='sken'){if(t.includes('port'))v.typ='PORT SCAN';else v.typ='SKEN';if(t.includes('hlubok'))v.hloubka='HLUBOKÝ';else v.hloubka='MĚLKÝ';}return v;}
+function aiHodnoceni(text){let s=20;let t=text.toLowerCase();if(t.length>30)s+=25;if(t.includes('port'))s+=15;if(t.includes('potichu'))s+=10;if(t.includes('sql')||t.includes('firewall'))s+=15;if(t.includes('vpn'))s+=10;if(t.includes('honeypot'))s+=10;if(s>100)s=100;return {skore:s};}
+function aiSeUci(metoda){if(aiPamet.nauceneMetody.includes(metoda))return;aiPamet.nauceneMetody.push(metoda);aiPamet.obrana=Math.min(90,aiPamet.obrana+10);log('🧠🤖 AI OBRANA SE UČÍ! '+metoda+' | AI OBRANA: '+aiPamet.obrana+'%');document.getElementById('ai-pamet-1').innerHTML='🧠 AI OBRANA: '+aiPamet.obrana+'% | Naučeno: '+aiPamet.nauceneMetody.join(', ');posliKamosovi({typ:'obrana',prolomeni:ja.skutecneProlomeni,ai:aiPamet.obrana,naucene:aiPamet.nauceneMetody});}
+function aiAutomatickySken(){log('🤖 AI OBRANA: Automaticky
