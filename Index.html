@@ -1,120 +1,69 @@
 <!DOCTYPE html>
 <html lang="cs">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CYBER WAR</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBER-WAR</title>
 <style>
-body{background:#0f0c29;color:#0f0;font-family:monospace;padding:10px;margin:0}
-.pocitac{border:4px solid #333;border-radius:12px;background:#1a1a2e;max-width:900px;margin:auto;overflow:hidden}
-.horni{background:#222;color:#fff;padding:8px;display:flex;justify-content:space-between;font-size:12px}
-.plocha{padding:12px}
-.soubory{display:flex;gap:10px;flex-wrap:wrap}
-.soubor{width:90px;text-align:center;background:rgba(255,255,255,.08);padding:10px;border-radius:10px;cursor:pointer;font-size:12px;color:#fff}
-.soubor:hover{background:rgba(0,255,0,.3)}
-.okno{background:#111;border:2px solid #0f0;border-radius:10px;padding:10px;margin-top:12px}
-button{background:#0f0;border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
-input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #0f0;background:#000;color:#0f0;margin:6px 0;box-sizing:border-box}
-.karta{background:#222;padding:10px;border-radius:10px;margin:8px 0}
-.bar{height:14px;background:#333;border-radius:7px;overflow:hidden}
-.bar div{height:100%;background:#0f0;width:0%}
-.bar div.red{background:red}
-.log{background:#000;padding:10px;border-radius:8px;min-height:100px;font-size:13px;white-space:pre-wrap}
-.taskbar{background:#222;color:#fff;padding:8px;display:flex;justify-content:space-between;font-size:12px}
-</style></head>
+  body{margin:0;background:#020617;color:#00ff88;font-family:Arial,sans-serif;text-align:center;overflow:hidden}
+  h1{font-size:28px;margin:10px 0 0;text-shadow:0 0 15px #00ff88}
+  #info{display:flex;justify-content:space-around;font-weight:bold;font-size:18px;margin:10px}
+  #game{position:relative;width:100%;height:70vh;background:#0f172a;border:2px solid #00ff88;margin:auto;overflow:hidden}
+  .enemy{position:absolute;width:60px;height:60px;background:#ef4444;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:2px solid white}
+  .friend{position:absolute;width:60px;height:60px;background:#22c55e;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;border:2px solid white}
+  button{background:#00ff88;border:0;padding:15px 30px;font-size:20px;font-weight:bold;border-radius:10px;cursor:pointer;margin-top:10px}
+  #startScreen{position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:20px}
+</style>
+</head>
 <body>
-<div class="pocitac">
-<div class="horni"><span>🖥️ MŮJ POČÍTAČ - Cyber War</span><span>📶 WiFi ✅ | 🔋 87%</span></div>
-<div class="plocha">
-<p>📂 Plocha / CYBER_WAR /</p>
-<div class="soubory">
-<div class="soubor" onclick="otevri('firewall')">🛡️<br>firewall.exe<br><span id="s-fw">0% prolomen</span></div>
-<div class="soubor" onclick="otevri('antivirus')">🦠<br>antivirus.exe<br><span id="s-av">0% prolomen</span></div>
-<div class="soubor" onclick="otevri('jadro')">🧠<br>jadro.sys<br><span id="s-jd">0% prolomen</span></div>
-<div class="soubor" onclick="otevri('log')">📄<br>log.txt</div>
+<h1>⚡ CYBER-WAR ⚡</h1>
+<div id="info"><span>SKÓRE: <span id="score">0</span></span><span>ŽIVOTY: <span id="lives">3</span> ❤️</span><span>ČAS: <span id="time">30</span>s</span></div>
+<div id="game">
+  <div id="startScreen">
+    <h2 style="color:white">Znič hackery! 🦹‍♂️</h2>
+    <p style="color:white">Klikni na ČERVENÉ hackery.<br>NEklikni na ZELENÉ kamarády!</p>
+    <button onclick="startGame()">▶️ START HRY</button>
+  </div>
 </div>
-<div class="karta" id="detail">Klikni na soubor, abys viděl jeho vlastnosti!</div>
-<div class="okno">
-<h2 style="margin:0">💻 TERMINÁL - CYBER WAR - Ty vs Soupeř</h2>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
-<div class="karta" style="flex:1;min-width:200px"><b>🟢 TY</b><br>Firewall: <span id="fw1">0</span>%<div class="bar"><div id="b-fw1"></div></div>Antivirus: <span id="av1">0</span>%<div class="bar"><div id="b-av1"></div></div>Jádro: <span id="jd1">0</span>%<div class="bar"><div id="b-jd1"></div></div></div>
-<div class="karta" style="flex:1;min-width:200px"><b>🟣 SOUPEŘ</b><br>Firewall: <span id="fw2">0</span>%<div class="bar"><div id="b-fw2"></div></div>Antivirus: <span id="av2">0</span>%<div class="bar"><div id="b-av2"></div></div>Jádro: <span id="jd2">0</span>%<div class="bar"><div id="b-jd2"></div></div></div>
-</div>
-<label>Co děláš?</label>
-<select id="akce">
-<option value="utok">⚔️ ÚTOK na soupeře</option>
-<option value="obrana">🛡️ OBRANA sebe</option>
-<option value="sken">🔍 SKEN soupeře</option>
-</select>
-<input id="prikaz" placeholder="Napiš např: SQL injection na port 80... nebo: postavím firewall, povolit jen 443">
-<button onclick="hraj()">▶️ ODESLAT TAH</button>
-<button onclick="resetHra()" style="background:#ff0">🔄 NOVÁ HRA</button>
-<div class="log" id="log">> Vítej v CYBER WAR!\n> Napiš útok nebo obranu a odešli tah.\n> Když soupeřovo JÁDRO bude 100% = vyhrál jsi!\n</div>
-</div>
-</div>
-<div class="taskbar"><span>🪟 Start | 🔍 Hledat | 📁 Průzkumník</span><span>🕐 Cyber Time</span></div>
-</div>
+<p>Klikni na hackera = +10 bodů | Klikneš kamaráda = -1 život</p>
 <script>
-let h1={fw:0,av:0,jd:0}, h2={fw:0,av:0,jd:0};
-let kolo=1;
-function log(t){let e=document.getElementById('log'); e.textContent+="\n"+t; e.scrollTop=e.scrollHeight;}
-function ukaz(){
-for(let i=1;i<=2;i++){let h=i==1?h1:h2;
-document.getElementById('fw'+i).innerText=h.fw;
-document.getElementById('av'+i).innerText=h.av;
-document.getElementById('jd'+i).innerText=h.jd;
-document.getElementById('b-fw'+i).style.width=h.fw+'%';
-document.getElementById('b-av'+i).style.width=h.av+'%';
-document.getElementById('b-jd'+i).style.width=h.jd+'%';
-if(h.fw>=100) document.getElementById('b-fw'+i).className='red';
-if(h.av>=100) document.getElementById('b-av'+i).className='red';
-if(h.jd>=100) document.getElementById('b-jd'+i).className='red';
+let score=0, lives=3, timeLeft=30, gameOn=false, timer, spawner;
+function startGame(){
+  score=0; lives=3; timeLeft=30; gameOn=true;
+  document.getElementById('startScreen').style.display='none';
+  update();
+  clearInterval(timer); clearInterval(spawner);
+  timer=setInterval(()=>{ timeLeft--; update(); if(timeLeft<=0) endGame(); },1000);
+  spawner=setInterval(spawn,700);
 }
-document.getElementById('s-fw').innerText=h1.fw+'% prolomen';
-document.getElementById('s-av').innerText=h1.av+'% prolomen';
-document.getElementById('s-jd').innerText=h1.jd+'% prolomen';
+function update(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('lives').textContent=lives;
+  document.getElementById('time').textContent=timeLeft;
 }
-function otevri(typ){
-let d=document.getElementById('detail');
-if(typ=='firewall') d.innerHTML='<b>🛡️ firewall.exe</b><br>Typ: Firewall<br>Stav: '+h1.fw+'% prolomen<br>Default: DENY - všechno zakázáno<br>Porty: povolen jen 443, zbytek blokován';
-if(typ=='antivirus') d.innerHTML='<b>🦠 antivirus.exe</b><br>Signatury: 10000 virů<br>Heuristika: ZAPNUTA<br>Stav: '+h1.av+'% prolomen<br>Karanténa: '+(h1.av>0?'⚠️ Viry unikají!':'✅ Prázdná');
-if(typ=='jadro') d.innerHTML='<b>🧠 jadro.sys</b><br>⚠️ SYSTÉMOVÝ SOUBOR - NEŠAHEJ!<br>Stav: '+h1.jd+'% prolomen<br>'+(h1.jd>=100?'💀 PŘEVZATO!':'✅ V pořádku, chráněno firewallem');
-if(typ=='log') d.innerHTML='<b>📄 log.txt</b><br>Logy jsou dole v terminálu - tam vidíš všechny útoky!';
+function spawn(){
+  if(!gameOn) return;
+  let g=document.getElementById('game');
+  let isBad=Math.random()>0.3;
+  let d=document.createElement('div');
+  d.className=isBad?'enemy':'friend';
+  d.textContent=isBad?'🦹‍♂️':'🙂';
+  d.style.left=Math.random()*85+'%';
+  d.style.top=Math.random()*80+'%';
+  d.onclick=()=>{
+    if(isBad){ score+=10; } else { lives--; if(lives<=0) endGame(); }
+    update(); d.remove();
+  };
+  g.appendChild(d);
+  setTimeout(()=>{ if(d.parentNode) d.remove(); },1800);
 }
-function hraj(){
-let p=document.getElementById('prikaz').value.trim().toLowerCase();
-let a=document.getElementById('akce').value;
-if(!p){alert('Napiš něco!');return;}
-log('--- KOLO '+kolo+' ---');
-log('> TY ['+a+']: '+p);
-let dmg=0;
-if(a=='utok'){
-dmg=15+Math.floor(Math.random()*25);
-if(p.includes('443')||p.includes('firewall')) dmg-=10;
-if(p.includes('sql')||p.includes('injection')||p.includes('xss')||p.includes('phishing')||p.includes('virus')||p.includes('ddos')) dmg+=15;
-if(dmg<5) dmg=5;
-if(h2.fw<100){h2.fw=Math.min(100,h2.fw+dmg); log('🛡️ Soupeřův firewall: +'+dmg+'% -> '+h2.fw+'%'); if(h2.fw>=100) log('🚨 WARNING SECURITY BREACH! Firewall prolomen!');}
-else if(h2.av<100){h2.av=Math.min(100,h2.av+dmg); log('🦠 Soupeřův antivirus: +'+dmg+'% -> '+h2.av+'%'); if(h2.av>=100) log('🚨 WARNING! Antivirus vypnut!');}
-else {h2.jd=Math.min(100,h2.jd+dmg); log('🧠 Soupeřovo JÁDRO: +'+dmg+'% -> '+h2.jd+'%');}
-if(p.includes('firewall')&&p.includes('povolit')) log('⚠️ POZOR! Když povolíš moc portů, soupeř tě snáz prolomí!');
-}else if(a=='obrana'){
-let heal=20;
-h1.fw=Math.max(0,h1.fw-heal); h1.av=Math.max(0,h1.av-heal);
-log('✅ Opravil jsi firewall a antivirus o '+heal+'%');
-if(p.includes('log')) log('📄 Logování zapnuto - uvidíš každý útok');
-}else{
-log('🔍 SKEN: Soupeř má Firewall '+h2.fw+'%, Antivirus '+h2.av+'%, Jádro '+h2.jd+'%');
-log('💡 Tip: Útoč dokud má firewall <100%, pak jdeš na antivirus, pak na jádro!');
+function endGame(){
+  gameOn=false; clearInterval(timer); clearInterval(spawner);
+  document.querySelectorAll('.enemy,.friend').forEach(e=>e.remove());
+  let s=document.getElementById('startScreen');
+  s.style.display='flex';
+  s.innerHTML='<h2 style="color:white">KONEC HRY!</h2><p style="color:white;font-size:22px">Tvoje skóre: '+score+'</p><button onclick="startGame()">🔁 HRÁT ZNOVU</button>';
 }
-// Tah soupeře - jednoduchá AI
-let ai=Math.floor(Math.random()*20)+10;
-if(h1.fw<100){h1.fw=Math.min(100,h1.fw+ai); log('⚔️ SOUPEŘ útočí na tvůj firewall: +'+ai+'% -> '+h1.fw+'%'); if(h1.fw>=100) log('🚨 WARNING SECURITY BREACH! Tvůj firewall padl!');}
-else if(h1.av<100){h1.av=Math.min(100,h1.av+ai); log('⚔️ SOUPEŘ útočí na tvůj antivirus: +'+ai+'% -> '+h1.av+'%');}
-else {h1.jd=Math.min(100,h1.jd+ai); log('⚔️ SOUPEŘ útočí na tvé JÁDRO: +'+ai+'% -> '+h1.jd+'%');}
-if(h2.jd>=100){log('🏆 VYHRÁL JSI! Převzal jsi soupeřovo jádro!'); alert('🏆 VYHRÁL JSI!');}
-if(h1.jd>=100){log('💀 PROHRÁL JSI! Soupeř převzal tvé jádro!'); alert('💀 PROHRÁL JSI!');}
-kolo++; document.getElementById('prikaz').value=''; ukaz();
-}
-function resetHra(){h1={fw:0,av:0,jd:0};h2={fw:0,av:0,jd:0};kolo=1;document.getElementById('log').textContent='> Nová hra!\n'; ukaz();}
-ukaz();
 </script>
 </body>
 </html>
